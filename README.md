@@ -22,7 +22,7 @@ CIFAR-10 is a benchmark dataset containing 60,000 colour images (32×32 pixels) 
 - **Loss curve visualisation** — training and validation losses plotted side-by-side across all epochs using Matplotlib.
 - **Clean train/eval loop** — gradient updates only during training; `torch.no_grad()` used correctly during validation.
 - **Reproducible data pipeline** — `torchvision.datasets.CIFAR10` auto-downloads the dataset; normalisation applied consistently.
-- **Self-contained Jupyter Notebook** — every step from data loading to evaluation lives in one readable notebook.
+- **Two runnable formats** — interactive [Jupyter Notebook](CNN_for_CIFAR10.ipynb) and a standalone [Python script](CNN_for_CIFAR10.py).
 
 ---
 
@@ -93,13 +93,14 @@ Loss curves show consistent convergence with training loss decreasing from ~1.75
 
 ```
 cifar10-from-scratch/
-├── CNN_for_CIFAR10.ipynb   # Main notebook: build → train → evaluate
+├── CNN_for_CIFAR10.ipynb   # Interactive notebook: build → train → evaluate
+├── CNN_for_CIFAR10.py      # Standalone Python script (same functionality)
 ├── requirements.txt         # Python dependencies
 ├── .gitignore               # Excludes datasets, checkpoints, caches
 └── README.md                # This file
 ```
 
-> **Note:** The `data/` directory and `best_model.pt` checkpoint are excluded from version control via `.gitignore`. The dataset is downloaded automatically by `torchvision` on first run.
+> **Note:** The `data/` directory and `best_model.pt` checkpoint are excluded from version control via `.gitignore`. The dataset (~170 MB) is downloaded automatically by `torchvision` on the first run.
 
 ---
 
@@ -132,26 +133,29 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 
 ## Usage
 
-### Run in Jupyter Notebook
+### Option A — Jupyter Notebook
 
 ```bash
 jupyter notebook CNN_for_CIFAR10.ipynb
 ```
 
-Open the notebook, run all cells top-to-bottom. The CIFAR-10 dataset (~170 MB) will be downloaded automatically to `./data/` on the first run.
+Open the [notebook](CNN_for_CIFAR10.ipynb) and run all cells top-to-bottom. The CIFAR-10 dataset (~170 MB) will be downloaded automatically to `./data/` on the first run.
 
-### Steps inside the notebook
+| Section | What it covers |
+|---------|----------------|
+| 1 — Data Loading | Transforms, `CIFAR10` dataset, `DataLoader` |
+| 2 — Architecture | CNN class definition, layer summary table |
+| 3 — Training | Train/val loop, checkpointing to `best_model.pt` |
+| 4 — Loss Curves | Matplotlib plot of training vs validation loss |
+| 5 — Evaluation | Per-image accuracy over 10,000 test images |
 
-| # | Cell description                     |
-|---|--------------------------------------|
-| 1 | Import libraries                     |
-| 2 | Define transforms and load datasets  |
-| 3 | Create DataLoaders                   |
-| 4 | Define CNN architecture              |
-| 5 | Instantiate model, loss, optimizer   |
-| 6 | Train for 10 epochs + checkpoint     |
-| 7 | Plot training vs. validation loss    |
-| 8 | Evaluate accuracy on the test set    |
+### Option B — Python Script
+
+```bash
+python CNN_for_CIFAR10.py
+```
+
+Runs the full pipeline end-to-end: data download → training → loss curve saved as `loss_curves.png` → final accuracy printed.
 
 ---
 
@@ -165,13 +169,13 @@ The training loop runs for 10 epochs. After every epoch:
 4. **Validation** — the model is switched to `eval()` mode; loss is computed on the test set with `torch.no_grad()`.
 5. **Checkpointing** — if the current validation loss is lower than all previous epochs, the model state is saved to `best_model.pt`.
 
-Epoch-level loss output:
+Epoch-level output:
 ```
-epoch=1 & loss=0.0873
-epoch=2 & loss=0.0921
+Epoch  1/10  train_loss=0.0873  val_loss=0.9821
+Epoch  2/10  train_loss=0.0921  val_loss=0.9143
 ...
-epoch=10 & loss=0.0666
-accuracy = 74.41
+Epoch 10/10  train_loss=0.0666  val_loss=0.8098
+Test Accuracy: 74.41%
 ```
 
 ---
